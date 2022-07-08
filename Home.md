@@ -39,9 +39,11 @@ remote-debug-agent是一个为JVM系语言的WEB应用打造的测试调试工�
 1. 准备jar包  
 目前暂不保证提供较为及时的release文件，建议**从源代码打包**。本工程使用gradle构建，下载源代码后，进入agent目录，命令行输入`gradle jar`，即可在build/libs目录下得到所有需要的二进制文件。（当然您也可以直接从release中获取这些二进制文件）  
 
-_为什么推荐使用源代码自己打包：很重要的一点原因是，工具jar包需要与您的测试系统在同一个java虚拟机下工作，这意味着工具的class文件必须由与您的应用java版本一致或更低的jdk编译生成，我提供的release文件使用**Java 8**编译，您可以在build.gradle文件中更改要使用的java版本_  
+> _为什么推荐使用源代码自己打包：很重要的一点原因是，工具jar包需要与您的测试系统在同一个java虚拟机下工作，这意味着工具的class文件必须由与您的应用java版本一致或更低的jdk编译生成，我提供的release文件使用**Java 8**编译，您可以在build.gradle文件中更改要使用的java版本_  
+
 2. 部署到服务器  
 任意找一个目录，将所有jar放到您的应用所在的服务器上，我推荐您使用一个独立的空目录，例如/home/user/agent_dir/  
+
 3. 配置（冷部署）  
 您需要将javaagent参数添加到web应用的java启动命令中，这一步根据您使用的中间件或具体web技术会各有差异。这里以tomcat为例，您可以修改tomcat/bin/catalina.sh，找到JAVA_OPTS="$JAVA_OPTS $JSSE_OPTS"一行，在其下添加`JAVA_OPTS="$JAVA_OPTS -javaagent:/home/user/agent_dir/remote-debug-agent.jar=includes=com.foo.bar,apiport=8098"`。其中第1个等号前为javaagent参数的固定格式，等号后的部分本工具的配置参数，由多个等号连接的键值对组成，各键值对由逗号分隔。  
 > + **includes** 指定您想关注的程序包前缀，接口返回的代码执行细节仅包含指定范围的类，这是一个必传参数。多个包前缀可用冒号分隔，例如`includes=com.foo.bar:org.foo.bar`
