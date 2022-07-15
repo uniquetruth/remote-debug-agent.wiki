@@ -50,7 +50,7 @@ remote-debug-agent是一个为JVM系语言的WEB应用打造的测试调试工�
 > + **excludes** 您也可以使用这个参数，指定例外包前缀，例如`includes=com.foo.bar,excludes=com.foo.bar.util`
 > + **apiport** 指定调试接口的端口号，如果不传该值，或设置为0，则不开启调试接口。  
 
-这里展示的仅是一个基础配置，更多高级配置请参考后续各章节。  
+这里展示的仅是一个基础配置，更多高级配置请参考[参数手册](pamphlet)。  
 
 ## 使用方法  
 ### 测试/调试  
