@@ -7,7 +7,7 @@ remote-debug-agent是一个为JVM系语言的WEB应用打造的测试调试工�
 ## 快速开始  
 本工具作为一个javaagent与被测应用在同一个JVM上工作，正确部署并启动应用后，工具会开启一个http的api端口，您可以用任意http客户端工具与其交互。
   
-假设您的应用在前端有一个按钮，点击后会调用到后端 com.foo.bar.MyClass 类中的某个方法。那么在点击按钮前，您可以先发送请求`http://ip:8098/trace/start`到api接口，之后点击前端的按钮，最后发送请求`http://ip:8098/trace/list?covergae=true`，接口会将刚才按钮执行的后端代码细节返回给您。类似这样：  
+假设您的应用在前端有一个按钮，点击后会调用到后端 com.foo.bar.MyClass 类中的某个方法。那么在点击按钮前，您可以先发送请求`http://ip:8098/trace/start`到api接口，之后点击前端的按钮，最后发送请求`http://ip:8098/trace/list?coverage=true`，接口会将刚才按钮执行的后端代码细节返回给您。类似这样：  
 ```json
 [{
     "method": "java.lang.String com.foo.bar.MyClass.handle()",  // 执行的方法签名
