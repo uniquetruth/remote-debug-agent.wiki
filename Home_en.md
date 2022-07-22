@@ -6,7 +6,7 @@ remote-debug-agent is a testing and debugging tool used in web applications whic
 ## Quick Start  
 This tool as a javaagent works on the same JVM with applications. Once it is deployed, the agent opens a HTTP api port, You can use it with any HTTP client.  
   
-Let's assume there is a button on the front page of your application. It triggers a request to back-end and invokes some methods in class com.foo.bar.MyClass. Before clicking this button, you can send a request `http://ip:8098/trace/start` to the api port, then click this button and send another request `http://ip:8098/trace/list?coverage=true`. Finally the api port will return you the information of the code executing that you just invoked. Like this:  
+Let's assume there is a button on the front page of your application. It sends a request to back-end and invokes some methods in class com.foo.bar.MyClass. Before clicking this button, you can send a request `http://ip:8098/trace/start` to the api port, then click this button and send another request `http://ip:8098/trace/list?covergae=true`. Finally the api port will return you the information of the code executing that you just invoked. Like this:  
 ```json
 [{
     "method": "java.lang.String com.foo.bar.MyClass.handle()",  // which method has been executed
@@ -23,76 +23,76 @@ Let's assume there is a button on the front page of your application. It trigger
 It's a json list, one element is one method that has been invoked.  
 
 ## Features  
-+ **线程隔离**： 代码执行情况是分线程记录的，且能通过一些信息标识调用者身份，因此可在集成环境中多人同时使用，互不影响。[更多](#如何扩展本工具适配的web框架)
-+ **自然染色**： 调用者身份使用其发起的请求中的天然信息进行染色，无需给测试人员增加额外的客户端。[更多](#如何在互联网环境下使用)
-+ **调用链传递**： 调用者身份信息可在多个都使用了探针的应用间传递，如果它们使用http协议通信的话（支持部分通信组件）[更多](QandA#什么是调用链传递)
-+ **Servlet 框架支持**： 工具支持大部分使用 HttpServlet 的框架或中间件，比如 spring-web、tomcat 等，也提供了非常方便的接口扩展支持其它同类框架
-+ **支持 Struts2**
-+ **支持 Dubbo**
-+ **支持 Spring RabbitMQ**
-+ **支持 JVM 系语言**： 探针工作在字节码层，所以不仅支持 Java，也支持 Groovy、Scala 等语言（特意支持了 Play 框架） [更多](QandA#适配其它jvm语言)
-+ **SQL 语句记录**： 工具可记录应用程序发送到数据库的sql语句，默认支持 oracle 和 mysql 数据库，也提供了非常便利的接口扩展支持其它关系型数据库。[关于SQL和jdbc驱动](#关于SQL和jdbc驱动) [记录的SQL信息](QandA#sql语句的记录)
-+ **支持热插拔** [更多](QandA#关于热插拔)
++ **Thread isolation**: Every thread's code executing record is stored independently. And they are related to identifications of invoekrs. So multiple testers can use this tool in intergration environment at the same time.[more](#how-to-make-this-agent-be-compatible-with-more-frameworks)
++ **Natural dyeing**: This agent use natural information in the invoker's request as the identification, so no need to add extra devices or clients to testers.[more](#How to use it in the internet environment)
++ **Invoke chain transferring**: The identification of invoker can transfer to another applications that also use this agent, if they use HTTP interfaces(support some kinds of HTTP clients)[more](QandA_en#what-is-invoke-chain-transfer)
++ **Support Servlet**: This agent can be used in most frameworks and middlewares that use Java Servlet, such as spring-web, tomcat and so on. I also provide a convient interface that allows you extend the support list.
++ **Support Struts2**
++ **Support Dubbo**
++ **Support Spring RabbitMQ**
++ **Support other Language in JVM**: Since this agent works on the bytecode level, it can be used in not only Java, but also other languages of JVM, like Groovy and Scala(also support Play framework)[more](QandA_en#compatible-with-other-jvm-languages)
++ **SQL recording**: This agent can record SQL expressions executed by application program. It supports Oracle and Mysql in default. I also provide a convenient interface, you can use it to make the tool be compatible with more Relation Databases. [About sql and jdbc driver](#about-sql-and-jdbc-driver) [SQL information](QandA_en#about-sql-recording)
++ **Hot-plugging** [more](QandA_en#about-hot-plugging)  
 
-## 如何部署  
-1. 准备jar包  
-目前暂不保证提供较为及时的release文件，建议**从源代码打包**。本工程使用gradle构建，下载源代码后，进入agent目录，命令行输入`gradle jar`，即可在build/libs目录下得到所有需要的二进制文件。（当然您也可以直接从release中获取这些二进制文件）  
+## How to deploy  
+1. Preparing jars  
+I can not ensure provide release file timely. So I suggest you to **build from source**. This project use Gradle, so after downloading source code, `cd agent` and type `gradle jar`, you can find all jars you need in the build/libs directory.(You can use release file any way)  
 
-> _为什么推荐使用源代码自己打包：很重要的一点原因是，工具jar包需要与您的测试系统在同一个java虚拟机下工作，这意味着工具的class文件必须由与您的应用java版本一致或更低的jdk编译生成，我提供的release文件使用**Java 8**编译，您可以在build.gradle文件中更改要使用的java版本_  
+> _Why I suggest build from source: One of the most important reason is this agent need to run in the same JVM with your application. It means its classes version must not be higher than your application's. My release file is compiled by **Java 8**. You can change Java version in build.gradle file_  
 
-2. 部署到服务器  
-任意找一个目录，将所有jar放到您的应用所在的服务器上，我推荐您使用一个独立的空目录，例如/home/user/agent_dir/  
+2. Deploy  
+Put all jars into any empty directory in you server, assume using /home/user/agent_dir/  
 
-3. 配置（冷部署）  
-您需要将javaagent参数添加到web应用的java启动命令中，这一步根据您使用的中间件或具体web技术会各有差异。这里以tomcat为例，您可以修改tomcat/bin/catalina.sh，找到JAVA_OPTS="$JAVA_OPTS $JSSE_OPTS"一行，在其下添加`JAVA_OPTS="$JAVA_OPTS -javaagent:/home/user/agent_dir/remote-debug-agent.jar=includes=com.foo.bar,apiport=8098"`。其中第1个等号前为javaagent参数的固定格式，等号后的部分本工具的配置参数，由多个等号连接的键值对组成，各键值对由逗号分隔。  
-> + **includes** 指定您想关注的程序包前缀，接口返回的代码执行细节仅包含指定范围的类，这是一个必传参数。多个包前缀可用冒号分隔，例如`includes=com.foo.bar:org.foo.bar`
-> + **excludes** 您也可以使用这个参数，指定例外包前缀，例如`includes=com.foo.bar,excludes=com.foo.bar.util`
-> + **apiport** 指定调试接口的端口号，如果不传该值，或设置为0，则不开启调试接口。  
+3. Config(cold deploy)  
+You need to add javaagent parameters into application's JAVA_OPTS. This step is depending on what middleware or framework you use. Here I give an example of tomcat: Open tomcat/bin/catalina.sh, find the line like `JAVA_OPTS="$JAVA_OPTS $JSSE_OPTS"`, add `JAVA_OPTS="$JAVA_OPTS -javaagent:/home/user/agent_dir/remote-debug-agent.jar=includes=com.foo.bar,apiport=8098"` below. Before the first equal mark is javaagent's jar file, and after this equal mark is config parameters of this tool. They are key-value pairs connected by equal mark. Use comma to separate multiple pairs.  
+> + **includes** The prefix of including scopes, this agent only concerns classes under this package(and their child packages). This parameter is required. Use colon to separate multiple scopes. E.g. `includes=com.foo.bar:org.foo.bar`
+> + **excludes** The prefix of excluding scopes. E.g. `includes=com.foo.bar,excludes=com.foo.bar.util`
+> + **apiport** Number of api port, Default or 0 means not open api.  
 
-这里展示的仅是一个基础配置，更多高级配置请参考[参数手册](pamphlet)。  
+Above is a basic config example. More in [Config Manual](pamphlet_en)。  
 
-## 使用方法  
-### 测试/调试  
-应用启动后，agent会开启api接口，部分接口介绍如下：  
-> + `http://ip:8098/trace/start` 告知探针开始记录某个调用者的调用链。默认情况下，探针使用调用者的IP地址作为身份标识。例如从IP=10.20.30.40的机器上发送该请求后，通过该机器的浏览器访问被测应用，那么这些访问操作执行的代码将被记录下来。另外如果在发送本请求时，指定了header `test-coverage-sip: 10.20.30.50`，则探针后续将记录10.20.30.50这个IP来源执行的代码。
-> + `http://ip:8098/trace/stop` 告知探针停止记录某个调用者的调用链。
-> + `http://ip:8098/trace/list` 获取探针保存的代码执行记录，同样可以通过test-coverage-sip请求头来指定得到哪个调用者的记录。此接口默认仅返回一些基础信息，包括方法签名、入参和返回值。可带参数获取更多信息：
->> `covergae=true` 获取执行代码行号  
->> `sql=true` 获取执行的sql语句  
->> `timecost=true` 获取每个方法的执行耗时(ms)  
-> + `http://ip:8098/trace/clean` 清空探针保存的属于某个调用者的记录  
+## Usage  
+### Testing/Debugging  
+The agent will open an api port after application started. Here are some interfaces in it:  
+> + `http://ip:8098/trace/start` Tell agent starting to record executing information of an invoker. The agent use invoker's IP address as its identification by default. E.g. a machine with IP=10.20.30.40 sends this request. After, a tester visits your application's web page by a browser in this machine, then all code executed by this tester will be recorded. If this request has a HTTP header `test-coverage-sip: 10.20.30.50`, the agent will record request from IP 10.20.30.50, instead of 10.20.30.40.
+> + `http://ip:8098/trace/stop` Tell agent stopping to record executing information of an invoker.
+> + `http://ip:8098/trace/list` Get record list of executed methods. You can use test-coverage-sip header to specify whose record too. In default, this interface returns some basic information including method signature, parameters and return value. Add these parameters to get more information：
+>> `covergae=true` Get line numbers of executed codes  
+>> `sql=true` Get SQL executed  
+>> `timecost=true` Get time cost of every method(ms)  
+> + `http://ip:8098/trace/clean` Clean an invoker's record.  
 
-### 测试覆盖率
-严格来说测试覆盖率统计属于本工具的扩展应用范围的一部分，但由于这个功能非常实用，因此我也对其进行了一些额外的支持。  
+### Test coverage
+Although test coverage is just a extending usage of this agent, this function is very useful, so I've provided some special supports to it.  
 [To coverage page](coverage)
 
-## 进阶用法  
-### 如何扩展本工具适配的web框架  
-工具的线程隔离机制依赖于具体的WEB框架。JAVA EE的HttpServlet无疑是许多框架的底层结构，因此工具默认支持直接使用了HttpServlet，且没有重写其service方法的框架。另外我也为适配基于HttpServlet结构的框架提供了简单的接口。假设您的应用以一个com.foo.bar.MyServlet作为核心，且重写了HttpServlet的service方法，那么您需要：  
-1. 写一个类，继承**com.github.rdagent.transformer.handler.DefaultServletAdatper**  
-2. 重写injectClassNameList()方法，使其返回一个List，其中包含String值"com.foo.bar.MyServlet"  
-3. 将此类打成jar包，放至remote-debug-agent.jar所在目录  
+## Advance usage  
+### How to make this agent be compatible with more frameworks  
+The thread isolation mechanism relates on web frameworks. Since HttpServlet of JAVA EE is the base of many web frameworks, this agent supports frameworks that use HttpServlet and doesn't override service method. Besides, I also have provided an easy way to support more frameworks that based on HttpServlet. E.g. you have a web application that uses com.foo.bar.MyServlet as core frame, in order to use this agent, you need to:  
+1. write a class extends **com.github.rdagent.transformer.handler.DefaultServletAdatper**  
+2. override injectClassNameList() method, make it return a List contains String value "com.foo.bar.MyServlet"  
+3. pack this class into a jar, put it beside remote-debug-agent.jar  
 
-如此既可让探针适配您的servlet。  
-> _注1：如果您不需要线程隔离机制，可添加`dependIP=false`参数直接使用本工具，根据我的经验这在某些情况下依然满足实际使用需要。例如当您确定某个时间系统只有您一个人使用的时候，_  
-> _注2：JAVA的网络应用框架、组件非常丰富，我暂未对非HttpServlet架构的应用提供此类支持。如果您熟悉某个未被支持的框架，且希望在其上运用本工具的话，请联系我，让我们一起丰富其功能。_  
-> _注3：线程隔离效果由探针的线程绑定功能提供，即程序运行至HttpServlet.service方法入口时，将当前线程与调用者身份进行绑定，在方法出口处进行解绑，因此只有运行在Servelt“后方”的程序代码才会被探针所记录，在“前方”的代码（比如filter中的代码）是不会被记录的，除非不启用线程隔离机制_  
+And now you can use this agent to your application.  
+> _PS1: If you don't need thread isolation, add `dependIP=false` in javaagent's parameters. According to my experience, it still matches some situation. Like you are the only user of a application sometime._  
+> _PS2: There are many frameworks of Java web application. I haven't provided any supports for frameworks that don't use HttpServlet. If you are familiar with an unsupported frameworks and want to use this agent, please contact me, we can make it together._  
+> _PS3: The thread isolation mechanism is implemented by agent's thread binding function. When thread enters HttpServlet.service method the agent binds current thread to invoker's identification, and unbinds it when exiting. So only codes **behinds** servlet can be recorded by agent. Those in **front** of servlet(such as codes in filers), won't be recorded unless you disable the thread isolation._  
 
-### 如何在互联网环境下使用  
-探针默认使用客户端的ip地址作为调用者的身份标识。但如果您的工作环境是互联网，或者因为其它原因您无法以一个固定的ip去访问被测应用的话，这种默认的方式可能就无法满足需要。但不用担心，类似上一章节，我也提供了一个便捷的方法，让您能够改变探针的调用者身份提取行为，使用请求中的其它信息来作为身份标识。您只需要：  
-1. 写一个类，继承**com.github.rdagent.transformer.handler.DefaultServletAdatper**  
-2. 重写extractIdentity()方法，返回您所需要的身份标识。您可以使用基类提供的getHttpXXX方法（比如 getHttpHeader()）得到请求携带的其它信息  
-3. 将此类打成jar包，放至remote-debug-agent.jar所在目录  
+### How to use it in the internet environment  
+By default, this agent uses the client's IP address as threads' identification to distinguish different invokers. But if you work in the internet environment or can't fix your IP address for any reason, this default way may not be enough. But no need to worry, like the above chapter, I've provided a convient way to let you change the information extracted from requests as identification. You just need to:  
+1. write a class extends **com.github.rdagent.transformer.handler.DefaultServletAdatper**  
+2. override extractIdentity() method, make it return the identification you need. You can use methods which provided by DefaultServletAdatper, like getHttpXXX(such as getHttpHeader) to get other information of request  
+3. pack this class into a jar, put it beside remote-debug-agent.jar  
 
-> _注：目前我提供的获得请求中其它信息的方法可能还比较有限，如果无法满足您的需要，欢迎提出来我会尝试寻找解决办法。_  
+> _PS: I've just provided **some** methods to get request information for now. If it is not enough for your requiring, contact me. I will be pleased to find solutions for you._  
 
-### 关于SQL和jdbc驱动  
-通过trace/list api，您可以获得代码执行的sql语句信息，但此功能与具体的数据库、或者说jdbc驱动有关，目前流行的数据库种类繁多，而我仅默认支持了oracle和mysql数据库。如果您使用的是其它数据库，也可以按照以下步骤，使本工具支持它：  
-1. 写一个类，继承**com.github.rdagent.transformer.handler.DefaultJdbcAdapter**  
-2. 重写filterClassName()方法，使其返回一个List，其中包含您所使用数据库jdbc驱动程序的包前缀（例如oracle为"oracle.jdbc"，mysql为"com.mysql"，PostgreSql为"org.postgresql"）。您可以解压缩一个jdbc驱动jar包来获知其包前缀是什么  
-3. 将此类打成jar包，放至remote-debug-agent.jar所在目录  
+### About sql and jdbc driver  
+You can use `http://ip:8098/trace/list?sql=true` to get what SQL was executed by a method. This function depends on which jdbc driver you use. By default, the agent supports oracle and mysql database. If you use other databases, you have to do a little development:  
+1. write a class extends **com.github.rdagent.transformer.handler.DefaultJdbcAdapter**  
+2. override filterClassName() method, make is return a List contains the prefix of your jdbc driver's package, like "com.mysql", "oracle.jdbc" and son on (E.g. if you use PostgreSql, you should return "org.postgresql". You can unzip your jdbc driver's jar file to check the prefix of package).  
+3. pack this class into a jar, put it beside remote-debug-agent.jar  
   
 
 ***
-[其它风险](QandA#风险提示)
+[Other risks](QandA_en#risks)
 
