@@ -3,8 +3,8 @@
 ## javaagent's parameters  
 |name|meaning|discription|example|
 | --- | ---|--- |--- |
-|includes|the prefix of including scopes|Required, use : to separate multiple scopes|includes=com.foo.bar|
-|excludes|the prefix of excluding scopes|Use : to separate multiple scopes|excludes=com.foo.bar.pub|
+|includes|the prefix of including scopes|Required, use : to separate multiple scopes. Support regular expression(Perl or Java format)|includes=com.foo.bar|
+|excludes|the prefix of excluding scopes|Use : to separate multiple scopes. Support regular expression(Perl or Java format)|excludes=com.foo.bar.pub|
 |apiport|number of api port|Default or 0 means not open api|apiport=8098|
 |outputdir|the directory of coverage data stored|Default is the same with agent jar's directory. Use initial "/" to indicate an absolute path, otherwise a path relative to agent jar's directory|outputdir=data|
 |dependIP|the switch of thread isolation|true/false, default is true, enable thread isolation|dependIP=false|
