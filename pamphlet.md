@@ -3,8 +3,8 @@
 ## javaagent参数  
 |参数名|含义|说明|示例|
 | --- | ---|--- |--- |
-|includes|探针关注的类前缀范围|必填，多个范围由:隔开|includes=com.foo.bar|
-|excludes|例外类的前缀范围|多个范围由:隔开|excludes=com.foo.bar.pub|
+|includes|探针关注的类前缀范围|必填，多个范围由:隔开。支持使用正则表达式（perl或java格式）|includes=com.foo.bar|
+|excludes|例外类的前缀范围|多个范围由:隔开。支持使用正则表达式（perl或java格式）|excludes=com.foo.bar.pub|
 |apiport|指定探针提供的api端口|不填或为0则不开启api端口|apiport=8098|
 |outputdir|覆盖率文件保存目录|默认为agent所在的目录，/开头为绝对路径，非/开头为相对于agent所在目录的路径|outputdir=data|
 |dependIP|开关线程隔离模式|true/false，默认为true，即开启线程隔离|dependIP=false|
