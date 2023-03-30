@@ -38,7 +38,7 @@
 
 ## 关于热插拔
 ### 热部署
-要对已启动的应用追加探针，可使用命令`java -jar remote-debug-agent.jar pid/displayName agentParameters`  
+要对已启动的应用追加探针，可使用命令`java -cp ${path of remote-debug-agent.jar};${path of tools.jar} com.github.rdagent.JVMattacher pid/displayName agentParameters`（以jdk8为例）  
 第1个参数可以为web应用的进程号，或进jvm的[显示名](https://docs.oracle.com/javase/8/docs/jdk/api/attach/spec/com/sun/tools/attach/VirtualMachineDescriptor.html#displayName--)，第2个参数为agent的参数，即-javaagent:agent.jar=后面的部分（不包括等号）  
 > _热部署基于JVM提供的attach listener线程，因此实际效果与虚拟机实现有关。此功能似乎并不是java的通用标准，因此不同的虚拟机可能对热部署的支持各不相同。目前以我个人经验来看，标准jdk和openjdk用的Hotspot虚拟机是支持得比较良好的，我没有碰到过热部署失败的情况。在weblogic使用的jrocket上有失败也有成功的经历，暂不太清楚具体支持热部署的条件是什么。_  
 
