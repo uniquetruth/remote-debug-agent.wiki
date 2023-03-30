@@ -38,7 +38,7 @@ Other methods are not supported for now.
 
 ## About hot-plugging  
 ### Hot attaching  
-You can use this command to attach the agent to a running application: `java -jar remote-debug-agent.jar pid/displayName agentParameters`  
+You can use this command to attach the agent to a running application: `java -cp ${path of remote-debug-agent.jar};${path of tools.jar} com.github.rdagent.JVMattacher pid/displayName agentParameters`(in jdk8)  
 The first parameter can be the process id of web application, or the [display name](https://docs.oracle.com/javase/8/docs/jdk/api/attach/spec/com/sun/tools/attach/VirtualMachineDescriptor.html#displayName--) of the JVM. The second parameter is agent's parameters, which is after -javaagent:agent.jar= (don't include =).  
 > _Hot attaching relies on the attach listener thread of JVM, so different JVMs may perform differently. This function seems like a non-standard function of Java, so as my personal experience, the Hotspot VM provided by sun(oracle) jdk and openjdk performs perfectly. But on the JRocket used by weblogic, I've both succeeded and failed, I can't figure it out clearly for now._  
 
