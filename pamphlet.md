@@ -8,7 +8,8 @@
 |apiport|指定探针提供的api端口|不填或为0则不开启api端口|apiport=8098|
 |outputdir|覆盖率文件保存目录|默认为agent所在的目录，/开头为绝对路径，非/开头为相对于agent所在目录的路径|outputdir=data|
 |dependIP|开关线程隔离模式|true/false，默认为true，即开启线程隔离|dependIP=false|
-|traceMax|限制trace/list保存的方法数量|默认为65535，达到上限后会从先记录的方法开始删除|traceMax=100000|  
+|traceMax|限制trace/list保存的方法数量|默认为65535，达到上限后会从先记录的方法开始删除|traceMax=100000|
+|asmVersion|指定asm的api版本|asm是用于修改底层字节码的工具库，因Java版本众多，您可能会碰到需要指定使用某个版本的api的情况（通常在agent启动阶段的报错日志中都会有明显的日志），默认为ASM5，可选值请查看[ASM的API文档](https://asm.ow2.io/javadoc/org/objectweb/asm/Opcodes.html#ASM4)|asmVersion=ASM7|  
 
 ## java命令行-D参数  
 |参数名|含义|说明|示例|
