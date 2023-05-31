@@ -8,7 +8,8 @@
 |apiport|number of api port|Default or 0 means not open api|apiport=8098|
 |outputdir|the directory of coverage data stored|Default is the same with agent jar's directory. Use initial "/" to indicate an absolute path, otherwise a path relative to agent jar's directory|outputdir=data|
 |dependIP|the switch of thread isolation|true/false, default is true, enable thread isolation|dependIP=false|
-|traceMax|limited length of trace/list|Default is 65535 methods, it's a FIFO queue|traceMax=100000|  
+|traceMax|limited length of trace/list|Default is 65535 methods, it's a FIFO queue|traceMax=100000|
+|asmVersion|specify the api version of ASM|ASM is a tool to manipulate class byte code, since there are many Java versions, you may need to use a specific asm api version(Typically you will find some obvious error messages in the log of booting phase). Default value is ASM5, all available values can be found in the [ASM's api doc](https://asm.ow2.io/javadoc/org/objectweb/asm/Opcodes.html#ASM4)|asmVersion=ASM7|  
 
 ## java command line -D parameters  
 |name|meaning|discription|example|
